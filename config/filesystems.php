@@ -56,6 +56,12 @@ return [
             'throw' => false,
         ],
 
+        'filepond' => [
+            'driver' => 'local',
+            'root' => storage_path('app/filepond'),
+            'throw' => false,
+        ],
+
     ],
 
     /*
