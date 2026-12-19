@@ -20,8 +20,8 @@ class FilepondController extends Controller
             'filepond' => [
                 'required',
                 'file',
-                'max:5120',
-                'mimes:jpg,jpeg,png,webp',
+                'mimes:jpg,jpeg,png,webp,pdf,mp4',
+                'max:204800',
             ],
         ]);
 

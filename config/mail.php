@@ -33,6 +33,8 @@ return [
     |
     */
 
+    'contact_to' => env('MAIL_CONTACT_TO'),
+
     'mailers' => [
         'smtp' => [
             'transport' => 'smtp',

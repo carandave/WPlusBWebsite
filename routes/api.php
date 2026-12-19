@@ -5,6 +5,15 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\FilepondController;
 use App\Http\Controllers\Api\ServiceController;
+use App\Http\Controllers\Api\AuthorController;
+use App\Http\Controllers\Api\ArticleCategoryController;
+use App\Http\Controllers\Api\ArticleController;
+use App\Http\Controllers\Api\BookController;
+use App\Http\Controllers\Api\EventController;
+use App\Http\Controllers\Api\VideoController;
+use App\Http\Controllers\Api\SubscriberController;
+use App\Http\Controllers\Api\ContactInquiryController;
+use App\Http\Controllers\Api\DashboardController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -19,6 +28,20 @@ use App\Http\Controllers\Api\ServiceController;
 // Public routes
 Route::post('/login', [AuthController::class, 'login']);
 
+// PUBLIC ROUTES
+Route::prefix('public')->middleware('throttle:10,1')->group(function () {
+
+    Route::post('/subscribe', [
+        SubscriberController::class,
+        'subscribe'
+    ]);
+
+    Route::post('/contact-inquiries', [
+        ContactInquiryController::class,
+        'submit'
+    ]);
+
+});
 
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -34,11 +57,25 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::apiResource('services', ServiceController::class);
+    Route::apiResource('authors', AuthorController::class);
+
+    Route::apiResource('article-categories', ArticleCategoryController::class);
+    Route::apiResource('articles', ArticleController::class);
+    Route::apiResource('books', BookController::class);
+    Route::apiResource('events', EventController::class);
+    Route::apiResource('videos', VideoController::class);
+
+    Route::apiResource('subscribers', SubscriberController::class);
+    Route::apiResource('contact-inquiries', ContactInquiryController::class)
+    ->parameters([
+        'contact-inquiries' => 'contactInquiry',
+    ]);
 });
 
 // Protected routes
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', [AuthController::class, 'me']);
+    Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
 });

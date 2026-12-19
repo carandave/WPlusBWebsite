@@ -69,36 +69,51 @@ class ServiceController extends Controller
         return new ServiceResource($service);
     }
 
-    public function update(
+    
+public function update(
     StoreServiceRequest $request,
     Service $service,
     FilepondService $filepondService
 ) {
     $data = $request->validated();
 
-    $imageToken = $data['featured_image'] ?? null;
+    $oldImage = $service->featured_image;
+
+    // Check whether the image field was actually included.
+    $hasImageField = array_key_exists('featured_image', $data);
+
+    $imageToken = $hasImageField
+        ? $data['featured_image']
+        : null;
 
     unset($data['featured_image']);
 
     if (empty($data['slug'])) {
-        $data['slug'] = Str::slug($data['title'] ?? $service->title);
+        $data['slug'] = Str::slug(
+            $data['title'] ?? $service->title
+        );
     }
 
-    $oldImage = $service->featured_image;
-
+    // New image uploaded.
     if ($imageToken) {
-        $newImage = $filepondService->moveToPublic(
+        $data['featured_image'] = $filepondService->moveToPublic(
             $imageToken,
-            "services/{$service->id}",
+            "services/{$service->id}"
         );
-
-        $data['featured_image'] = $newImage;
+    }
+    // User explicitly removed the existing image.
+    elseif ($hasImageField && $imageToken === null) {
+        $data['featured_image'] = null;
     }
 
     $service->update($data);
 
-    // Delete previous image only after successful database update.
-    if ($imageToken && $oldImage) {
+    // Delete old image only after successful database update.
+    if (
+        $hasImageField &&
+        $oldImage &&
+        $oldImage !== $service->featured_image
+    ) {
         Storage::disk('public')->delete($oldImage);
     }
 
@@ -107,6 +122,7 @@ class ServiceController extends Controller
         'data' => new ServiceResource($service->fresh()),
     ]);
 }
+
 
 
 }
