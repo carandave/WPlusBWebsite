@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import FileUpload from "../../../../components/shared/FileUpload/FileUpload"
+import RichTextEditor from "../../../../components/shared/RichTextEditor/RichTextEditor";
 
 import type {
     Article,
@@ -208,15 +209,22 @@ export default function ArticleForm({
                 </p>
             </div>
 
-            <div>
-                <label className={labelClass}>Content</label>
-                <textarea
-                    value={form.content}
-                    onChange={(e) => updateField("content", e.target.value)}
-                    className={`${inputClass} min-h-64 resize-y`}
-                    placeholder="Write your article content..."
-                />
-            </div>
+            <div className="space-y-2">
+    <label className="block text-sm font-medium text-[#263b4a]">
+        Article Content
+    </label>
+
+    <RichTextEditor
+        value={form.content}
+        onChange={(value) =>
+            setForm((previous) => ({
+                ...previous,
+                content: value,
+            }))
+        }
+        placeholder="Write your article content here..."
+    />
+</div>
 
             <div>
                 <FileUpload

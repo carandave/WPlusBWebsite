@@ -76,45 +76,62 @@ class EventController extends Controller
     }
 
     public function update(
-        StoreEventRequest $request,
-        Event $event,
-        FilepondService $filepondService
-    ) {
-        $data = $request->validated();
+    StoreEventRequest $request,
+    Event $event,
+    FilepondService $filepondService
+) {
+    $data = $request->validated();
 
-        $imageToken = $data['featured_image'] ?? null;
+    // Check whether the frontend included the image field.
+    $hasImageField = array_key_exists('featured_image', $data);
 
-        unset($data['featured_image']);
+    // Get the submitted image value.
+    $imageValue = $hasImageField
+        ? $data['featured_image']
+        : null;
 
-        if (empty($data['slug']) && isset($data['title'])) {
-            $data['slug'] = $this->generateUniqueSlug(
-                $data['title'],
-                $event->id
-            );
-        } elseif (!empty($data['slug'])) {
-            $data['slug'] = $this->generateUniqueSlug(
-                $data['slug'],
-                $event->id
-            );
-        }
+    // Preserve the existing image before updating.
+    $oldImage = $event->featured_image;
 
-        $event->update($data);
+    unset($data['featured_image']);
 
-        if ($imageToken) {
-            $oldImage = $event->featured_image;
+    // Generate or update slug.
+    if (empty($data['slug']) && isset($data['title'])) {
+        $data['slug'] = $this->generateUniqueSlug(
+            $data['title'],
+            $event->id
+        );
+    } elseif (!empty($data['slug'])) {
+        $data['slug'] = $this->generateUniqueSlug(
+            $data['slug'],
+            $event->id
+        );
+    }
 
-            $imagePath = $filepondService->moveToPublic(
-                $imageToken,
+    // Handle featured image.
+    if ($hasImageField && $imageValue) {
+        // Only move the file if it's a new FilePond token.
+        if ($imageValue !== $oldImage) {
+            $data['featured_image'] = $filepondService->moveToPublic(
+                $imageValue,
                 "events/{$event->id}"
             );
+        }
+    } elseif ($hasImageField && $imageValue === null) {
+        // Remove featured image.
+        $data['featured_image'] = null;
+    }
 
-            $event->update([
-                'featured_image' => $imagePath,
-            ]);
+    // Update event.
+    $event->update($data);
 
-            if ($oldImage) {
-                Storage::disk('public')->delete($oldImage);
-            }
+    // Delete old image only when replaced or removed.
+    if (
+        $hasImageField &&
+        $oldImage &&
+        $oldImage !== $event->featured_image
+        ) {
+            Storage::disk('public')->delete($oldImage);
         }
 
         return new EventResource($event->fresh());

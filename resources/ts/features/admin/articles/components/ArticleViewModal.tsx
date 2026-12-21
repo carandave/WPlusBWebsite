@@ -10,6 +10,7 @@ import Modal from "../../../../components/ui/Modal";
 import Badge from "../../../../components/ui/Badge";
 
 import type { Article } from "../types/articleTypes";
+import DOMPurify from "dompurify";
 
 interface ArticleViewModalProps {
     isOpen: boolean;
@@ -107,16 +108,25 @@ export default function ArticleViewModal({
                 </div>
 
                 <div>
-                    <h3 className="mb-2 text-sm font-semibold text-[#263b4a]">
-                        Content
-                    </h3>
+    <h3 className="mb-2 text-sm font-semibold text-[#263b4a]">
+        Content
+    </h3>
 
-                    <div className="max-h-80 overflow-y-auto rounded-lg border border-[#e9edf1] bg-[#fafbfc] p-4">
-                        <p className="whitespace-pre-wrap break-words text-sm leading-7 text-[#526575]">
-                            {article.content || "No content available."}
-                        </p>
-                    </div>
-                </div>
+    <div className="max-h-96 overflow-y-auto rounded-lg border border-[#e9edf1] bg-[#fafbfc] p-4">
+        {article.content ? (
+            <div
+                className="tiptap-editor break-words text-sm leading-7 text-[#526575]"
+                dangerouslySetInnerHTML={{
+                    __html: DOMPurify.sanitize(article.content),
+                }}
+            />
+        ) : (
+            <p className="text-sm text-[#8492a0]">
+                No content available.
+            </p>
+        )}
+    </div>
+</div>
             </div>
         </Modal>
     );

@@ -14,22 +14,21 @@ class StoreVideoRequest extends FormRequest
 
     public function rules(): array
     {
-        $video = $this->route('video');
-
-        $isCreating = $this->isMethod('POST');
+        $isCreating = $this->isMethod('post');
 
         return [
             'title' => [
-                $isCreating ? 'required' : 'sometimes',
+                'required',
                 'string',
                 'max:255',
             ],
 
             'slug' => [
-                'nullable',
+                'required',
                 'string',
                 'max:255',
-                Rule::unique('videos', 'slug')->ignore($video?->id),
+                Rule::unique('videos', 'slug')
+                    ->ignore($this->route('video')?->id),
             ],
 
             'description' => [
@@ -38,21 +37,22 @@ class StoreVideoRequest extends FormRequest
             ],
 
             'video_type' => [
-                $isCreating ? 'required' : 'sometimes',
-                Rule::in(['youtube', 'vimeo', 'upload']),
+                'required',
+                Rule::in(['youtube', 'upload']),
             ],
 
             'video_url' => [
                 'nullable',
-                'required_if:video_type,youtube,vimeo',
-                'prohibited_if:video_type,upload',
+                'required_if:video_type,youtube',
                 'url',
-                'max:2048',
+                'prohibited_unless:video_type,youtube',
             ],
 
             'video_file' => [
                 'nullable',
-                'required_if:video_type,upload',
+                Rule::requiredIf(
+                    $isCreating && $this->input('video_type') === 'upload'
+                ),
                 'prohibited_unless:video_type,upload',
                 'string',
             ],
@@ -68,9 +68,24 @@ class StoreVideoRequest extends FormRequest
             ],
 
             'is_active' => [
-                'sometimes',
+                'required',
                 'boolean',
             ],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'title.required' => 'Video title is required.',
+            'slug.required' => 'Video slug is required.',
+            'slug.unique' => 'This video slug is already taken.',
+            'video_type.required' => 'Please select a video source.',
+            'video_type.in' => 'The selected video source is invalid.',
+            'video_url.required_if' => 'YouTube URL is required.',
+            'video_url.url' => 'Please enter a valid YouTube URL.',
+            'video_file.required' => 'Please upload an MP4 video.',
+            'published_at.date' => 'Please enter a valid publication date.',
         ];
     }
 }

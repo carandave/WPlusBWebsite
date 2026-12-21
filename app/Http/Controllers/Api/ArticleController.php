@@ -75,49 +75,56 @@ class ArticleController extends Controller
     }
 
     public function update(
-        StoreArticleRequest $request,
-        Article $article,
-        FilepondService $filepondService
-    ) {
-        $data = $request->validated();
+    StoreArticleRequest $request,
+    Article $article,
+    FilepondService $filepondService
+) {
+    $data = $request->validated();
 
-        $hasImageField = array_key_exists('featured_image', $data);
-        $imageToken = $hasImageField ? $data['featured_image'] : null;
+    $hasImageField = array_key_exists('featured_image', $data);
+    $imageValue = $hasImageField ? $data['featured_image'] : null;
 
-        unset($data['featured_image']);
+    unset($data['featured_image']);
 
-        $oldImage = $article->featured_image;
+    $oldImage = $article->featured_image;
 
-        if ($imageToken) {
+    // Only move the image if it is a NEW FilePond upload.
+    if ($hasImageField && $imageValue) {
+        if ($imageValue !== $oldImage) {
             $data['featured_image'] = $filepondService->moveToPublic(
-                $imageToken,
+                $imageValue,
                 "articles/{$article->id}"
             );
-        } elseif ($hasImageField && $imageToken === null) {
-            $data['featured_image'] = null;
         }
-
-        if ($data['status'] === 'published' && empty($data['published_at'])) {
-            $data['published_at'] = $article->published_at ?? now();
-        }
-
-        $article->update($data);
-
-        if (
-            $hasImageField &&
-            $oldImage &&
-            $oldImage !== $article->featured_image
-        ) {
-            Storage::disk('public')->delete($oldImage);
-        }
-
-        return response()->json([
-            'message' => 'Article updated successfully.',
-            'data' => new ArticleResource(
-                $article->fresh()->load('category')
-            ),
-        ]);
+        // Otherwise, retain the existing image path.
+    } elseif ($hasImageField && $imageValue === null) {
+        // User removed the existing image.
+        $data['featured_image'] = null;
     }
+
+    // Automatically set publication date when publishing.
+    if ($data['status'] === 'published' && empty($data['published_at'])) {
+        $data['published_at'] = $article->published_at ?? now();
+    }
+
+    $article->update($data);
+
+    // Delete old image only if it was replaced or removed.
+    if (
+        $hasImageField &&
+        $oldImage &&
+        $oldImage !== $article->featured_image
+    ) {
+        Storage::disk('public')->delete($oldImage);
+    }
+
+    return response()->json([
+        'message' => 'Article updated successfully.',
+        'data' => new ArticleResource(
+            $article->fresh()->load('category')
+        ),
+    ]);
+}
 
     public function destroy(Article $article)
     {

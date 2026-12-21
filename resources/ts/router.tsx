@@ -14,6 +14,8 @@ import Books from "./pages/admin/Books";
 import Services from "./pages/admin/Services";
 import ArticleCategories from "./pages/admin/ArticleCategories";
 import Articles from "./pages/admin/Articles";
+import Events from "./pages/admin/Events";
+import Videos from "./pages/admin/Videos";
 
 const router = createBrowserRouter([
     // PUBLIC WEBSITE
@@ -66,6 +68,14 @@ const router = createBrowserRouter([
                     {
                         path: "articles",
                         element: <Articles />,
+                    },
+                    {
+                        path: "events",
+                        element: <Events />,
+                    },
+                    {
+                        path: "videos",
+                        element: <Videos />,
                     },
                 ],
             },

@@ -104,6 +104,10 @@ class VideoController extends Controller
     ) {
         $data = $request->validated();
 
+        $thumbnailProvided = array_key_exists('thumbnail', $data);
+$thumbnailToken = $data['thumbnail'] ?? null;
+$oldThumbnail = $video->thumbnail;
+
         $videoToken = $data['video_file'] ?? null;
         $thumbnailToken = $data['thumbnail'] ?? null;
 
@@ -163,22 +167,32 @@ class VideoController extends Controller
             Storage::disk('public')->delete($oldVideoFile);
         }
 
-        if ($thumbnailToken) {
-            $oldThumbnail = $video->thumbnail;
+        if ($thumbnailProvided) {
+    // User removed the thumbnail.
+    if (!$thumbnailToken) {
+        $video->update([
+            'thumbnail' => null,
+        ]);
 
-            $thumbnailPath = $filepondService->moveToPublic(
-                $thumbnailToken,
-                "videos/{$video->id}/thumbnails"
-            );
-
-            $video->update([
-                'thumbnail' => $thumbnailPath,
-            ]);
-
-            if ($oldThumbnail) {
-                Storage::disk('public')->delete($oldThumbnail);
-            }
+        if ($oldThumbnail) {
+            Storage::disk('public')->delete($oldThumbnail);
         }
+    } else {
+        // User uploaded a replacement thumbnail.
+        $thumbnailPath = $filepondService->moveToPublic(
+            $thumbnailToken,
+            "videos/{$video->id}/thumbnails"
+        );
+
+        $video->update([
+            'thumbnail' => $thumbnailPath,
+        ]);
+
+        if ($oldThumbnail) {
+            Storage::disk('public')->delete($oldThumbnail);
+        }
+    }
+}
 
         return new VideoResource($video->fresh());
     }

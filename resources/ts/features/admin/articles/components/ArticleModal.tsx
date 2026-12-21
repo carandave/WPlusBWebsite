@@ -1,6 +1,6 @@
 
 import Modal from "../../../../components/ui/Modal";
-import ArticleForm from "../components/articleForm";
+import ArticleForm from "../../articles/components/ArticleForm";
 
 import type {
     Article,
@@ -9,7 +9,7 @@ import type {
 
 import type {
     ArticleCategoryOption,
-} from "../components/articleForm";
+} from "../../articles/components/ArticleForm";
 
 interface ArticleModalProps {
     isOpen: boolean;

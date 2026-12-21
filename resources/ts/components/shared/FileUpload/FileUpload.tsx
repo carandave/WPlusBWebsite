@@ -4,6 +4,7 @@ import api from "../../../api/api"
 import {
     ImagePlus,
     FileText,
+    Video as VideoIcon,
     Upload,
     X,
     LoaderCircle,
@@ -11,7 +12,7 @@ import {
     RefreshCw,
 } from "lucide-react";
 
-type FileType = "image" | "pdf";
+type FileType = "image" | "pdf" | "video";
 
 interface FileUploadProps {
     type: FileType;
@@ -32,16 +33,19 @@ interface UploadResponse {
 const ACCEPTED_TYPES: Record<FileType, string[]> = {
     image: ["image/jpeg", "image/png", "image/webp"],
     pdf: ["application/pdf"],
+    video: ["video/mp4"],
 };
 
 const ACCEPTED_EXTENSIONS: Record<FileType, string> = {
     image: ".jpg,.jpeg,.png,.webp",
     pdf: ".pdf",
+    video: ".mp4",
 };
 
 const DEFAULT_MAX_SIZE: Record<FileType, number> = {
     image: 10,
     pdf: 20,
+    video: 200,
 };
 
 export default function FileUpload({
@@ -84,13 +88,15 @@ export default function FileUpload({
         const validTypes = ACCEPTED_TYPES[type];
 
         if (!validTypes.includes(file.type)) {
-            setError(
-                type === "image"
-                    ? "Please select a JPG, PNG, or WEBP image."
-                    : "Please select a valid PDF file."
-            );
-            return false;
-        }
+    const messages: Record<FileType, string> = {
+        image: "Please select a JPG, PNG, or WEBP image.",
+        pdf: "Please select a valid PDF file.",
+        video: "Please select a valid MP4 video.",
+    };
+
+    setError(messages[type]);
+    return false;
+}
 
         if (file.size > limit * 1024 * 1024) {
             setError(`File must not exceed ${limit}MB.`);
@@ -205,7 +211,12 @@ export default function FileUpload({
         <div className="space-y-2">
             <div>
                 <label className="block text-sm font-semibold text-[#263b4a]">
-                    {label ?? (type === "image" ? "Image" : "PDF Document")}
+                   {label ??
+    (type === "image"
+        ? "Image"
+        : type === "pdf"
+          ? "PDF Document"
+          : "MP4 Video")}
                 </label>
 
                 {description && (
@@ -243,20 +254,26 @@ export default function FileUpload({
                                 </div>
                             )
                         ) : (
-                            <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-[#eaf3f4]">
-                                <FileText className="h-9 w-9 text-[#246b78]" />
-                            </div>
-                        )}
+    <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-[#eaf3f4]">
+        {type === "video" ? (
+            <VideoIcon className="h-9 w-9 text-[#246b78]" />
+        ) : (
+            <FileText className="h-9 w-9 text-[#246b78]" />
+        )}
+    </div>
+)}
 
                         <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
                                 <FileCheck2 className="h-4 w-4 shrink-0 text-[#246b78]" />
                                 <p className="truncate text-sm font-semibold text-[#263b4a]">
                                     {fileName ||
-                                        (type === "image"
-                                            ? "Uploaded image"
-                                            : existingUrl?.split("/").pop() ||
-                                              "Uploaded PDF")}
+    (existingUrl?.split("/").pop() ||
+        (type === "image"
+            ? "Uploaded image"
+            : type === "pdf"
+              ? "Uploaded PDF"
+              : "Uploaded MP4"))}
                                 </p>
                             </div>
 
@@ -337,31 +354,52 @@ export default function FileUpload({
                         <>
                             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#eaf3f4]">
                                 {type === "image" ? (
-                                    <ImagePlus className="h-6 w-6 text-[#246b78]" />
-                                ) : (
-                                    <FileText className="h-6 w-6 text-[#246b78]" />
-                                )}
+    preview ? (
+        <img
+            src={preview}
+            alt="Uploaded preview"
+            className="h-20 w-20 rounded-lg border border-[#e2e8ed] object-cover"
+        />
+    ) : (
+        <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-[#eaf3f4]">
+            <ImagePlus className="h-8 w-8 text-[#246b78]" />
+        </div>
+    )
+) : (
+    <div className="flex h-20 w-20 items-center justify-center rounded-lg bg-[#eaf3f4]">
+        <FileText className="h-9 w-9 text-[#246b78]" />
+    </div>
+)}
                             </div>
 
                             <p className="text-sm font-semibold text-[#263b4a]">
-                                Drop your {type === "image" ? "image" : "PDF"}{" "}
-                                here or{" "}
-                                <span className="text-[#246b78]">
-                                    browse
-                                </span>
-                            </p>
+    Drop your{" "}
+    {type === "image"
+        ? "image"
+        : type === "pdf"
+          ? "PDF"
+          : "MP4 video"}{" "}
+    here or{" "}
+    <span className="text-[#246b78]">browse</span>
+</p>
 
                             <p className="mt-2 text-xs text-[#8492a0]">
-                                {type === "image"
-                                    ? "JPG, JPEG, PNG, WEBP"
-                                    : "PDF files only"}{" "}
-                                · Max {limit}MB
-                            </p>
+    {type === "image"
+        ? "JPG, JPEG, PNG, WEBP"
+        : type === "pdf"
+          ? "PDF files only"
+          : "MP4 videos only"}{" "}
+    · Max {limit}MB
+</p>
 
-                            <div className="mt-4 flex items-center gap-2 rounded-lg bg-[#eaf3f4] px-4 py-2 text-xs font-medium text-[#246b78]">
-                                <Upload className="h-4 w-4" />
-                                Choose File
-                            </div>
+                           <div className="mt-4 flex items-center gap-2 rounded-lg bg-[#eaf3f4] px-4 py-2 text-xs font-medium text-[#246b78]">
+    {type === "video" ? (
+        <VideoIcon className="h-4 w-4" />
+    ) : (
+        <Upload className="h-4 w-4" />
+    )}
+    Choose File
+</div>
                         </>
                     )}
                 </div>
