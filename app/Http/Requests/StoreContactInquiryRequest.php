@@ -47,6 +47,13 @@ class StoreContactInquiryRequest extends FormRequest
                 'string',
                 'max:10000',
             ],
+
+            'status' => [
+                'nullable',
+                'in:new,contacted,scheduled,completed,cancelled',
+            ],
+
+            'admin_notes' => ['nullable', 'string', 'max:10000'],
         ];
     }
 }

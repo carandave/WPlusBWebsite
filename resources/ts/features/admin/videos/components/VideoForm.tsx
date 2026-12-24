@@ -97,33 +97,32 @@ export default function VideoForm({
     };
 
     const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
+    e.preventDefault();
 
-        onSubmit({
-            ...form,
+    onSubmit({
+        ...form,
 
-            video_url:
-                form.video_type === "upload"
-                    ? null
-                    : form.video_url || null,
+        video_url:
+            form.video_type === "upload"
+                ? null
+                : form.video_url || null,
 
-            video_file:
-                form.video_type === "upload" &&
-                form.video_file !== video?.video_file
-                    ? form.video_file
-                    : null,
-
-            thumbnail:
-    form.thumbnail === video?.thumbnail
-        ? undefined
-        : form.thumbnail,
-
-            published_at: form.published_at
-                ? form.published_at.replace("T", " ") + ":00"
+        video_file:
+            form.video_type === "upload" &&
+            form.video_file !== video?.video_file
+                ? form.video_file
                 : null,
-        });
-    };
 
+        thumbnail:
+            form.thumbnail === video?.thumbnail
+                ? null
+                : form.thumbnail,
+
+        published_at: form.published_at
+            ? form.published_at.replace("T", " ") + ":00"
+            : null,
+    });
+};
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
             {/* Video Title */}

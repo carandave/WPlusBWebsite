@@ -2,12 +2,14 @@
 import { createBrowserRouter } from "react-router-dom";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
+import SuperAdminRoute from "./routes/SuperAdminRoute";
 
 import PublicLayout from "./layouts/PublicLayout";
 import AdminLayout from "./layouts/AdminLayout";
 
 import Home from "./pages/public/Home";
 import Login from "./pages/Login";
+
 import Dashboard from "./pages/admin/Dashboard";
 import Authors from "./pages/admin/Authors";
 import Books from "./pages/admin/Books";
@@ -16,6 +18,11 @@ import ArticleCategories from "./pages/admin/ArticleCategories";
 import Articles from "./pages/admin/Articles";
 import Events from "./pages/admin/Events";
 import Videos from "./pages/admin/Videos";
+import Subscribers from "./pages/admin/Subscribers";
+import ContactInquiries from "./pages/admin/ContactInquiries";
+import Users from "./pages/admin/Users";
+
+import MyProfile from "./pages/admin/MyProfile";
 
 const router = createBrowserRouter([
     // PUBLIC WEBSITE
@@ -48,23 +55,22 @@ const router = createBrowserRouter([
                         index: true,
                         element: <Dashboard />,
                     },
-                    { 
-                        path: "advisors", 
-                        element: <Authors /> 
+                    {
+                        path: "advisors",
+                        element: <Authors />,
                     },
-                    { 
-                        path: "books", 
-                        element: <Books /> 
+                    {
+                        path: "books",
+                        element: <Books />,
                     },
-                    { 
-                        path: "services", 
-                        element: <Services /> 
+                    {
+                        path: "services",
+                        element: <Services />,
                     },
                     {
                         path: "article-categories",
                         element: <ArticleCategories />,
                     },
-
                     {
                         path: "articles",
                         element: <Articles />,
@@ -76,6 +82,30 @@ const router = createBrowserRouter([
                     {
                         path: "videos",
                         element: <Videos />,
+                    },
+                    {
+                        path: "subscribers",
+                        element: <Subscribers />,
+                    },
+                    {
+                        path: "contact-inquiries",
+                        element: <ContactInquiries />,
+                    },
+
+                    {
+                        path: "my-profile",
+                        element: <MyProfile />,
+                    },
+
+                    // SUPER ADMIN ONLY
+                    {
+                        element: <SuperAdminRoute />,
+                        children: [
+                            {
+                                path: "users",
+                                element: <Users />,
+                            },
+                        ],
                     },
                 ],
             },

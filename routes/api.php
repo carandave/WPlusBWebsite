@@ -14,6 +14,9 @@ use App\Http\Controllers\Api\VideoController;
 use App\Http\Controllers\Api\SubscriberController;
 use App\Http\Controllers\Api\ContactInquiryController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\UserController;
+
+use App\Http\Controllers\Api\ProfileController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -57,6 +60,15 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::middleware('auth:sanctum')->group(function () {
+
+    // Authenticated User Profile
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
+
+});
+
+Route::middleware('auth:sanctum')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index']);
     Route::apiResource('services', ServiceController::class);
     Route::apiResource('authors', AuthorController::class);
@@ -72,6 +84,10 @@ Route::middleware('auth:sanctum')->group(function () {
     ->parameters([
         'contact-inquiries' => 'contactInquiry',
     ]);
+});
+
+Route::middleware(['auth:sanctum', 'super_admin'])->group(function () {
+    Route::apiResource('users', UserController::class);
 });
 
 // Protected routes

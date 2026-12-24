@@ -22,6 +22,8 @@ interface AuthContextType {
     token: string | null;
     isAuthenticated: boolean;
     isLoading: boolean;
+    isAdmin: boolean;
+    isSuperAdmin: boolean;
     setSession: (token: string, user: AuthUser) => void;
     logout: () => Promise<void>;
 }
@@ -52,7 +54,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
                 if (
                     !authenticatedUser.is_active ||
-                    !["admin", "super_admin"].includes(authenticatedUser.role)
+                    !["admin", "super_admin"].includes(
+                        authenticatedUser.role
+                    )
                 ) {
                     throw new Error("Unauthorized account.");
                 }
@@ -87,6 +91,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
     };
 
+    const isAdmin = user?.role === "admin";
+    const isSuperAdmin = user?.role === "super_admin";
+
     return (
         <AuthContext.Provider
             value={{
@@ -94,6 +101,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 token,
                 isAuthenticated: !!token && !!user,
                 isLoading,
+                isAdmin,
+                isSuperAdmin,
                 setSession,
                 logout,
             }}

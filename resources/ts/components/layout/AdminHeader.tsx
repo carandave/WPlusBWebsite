@@ -6,8 +6,7 @@ import {
     ChevronDown,
     LogOut,
     UserRound,
-    Settings,
-    Bell,
+    // Settings,
     Home,
     PanelTop,
 } from "lucide-react";
@@ -27,6 +26,7 @@ const pageTitles: Record<string, string> = {
     "/admin/subscribers": "Subscribers",
     "/admin/contact-inquiries": "Contact Inquiries",
     "/admin/users": "Users",
+    "/admin/my-profile": "My Profile",
 };
 
 export default function AdminHeader() {
@@ -49,6 +49,11 @@ export default function AdminHeader() {
             setIsProfileOpen(false);
             navigate("/login", { replace: true });
         }
+    };
+
+    const handleMyProfile = () => {
+        setIsProfileOpen(false);
+        navigate("/admin/my-profile");
     };
 
     const initials =
@@ -78,7 +83,9 @@ export default function AdminHeader() {
                             <Home size={12} />
                             <span>Administration</span>
                             <span className="px-1 text-slate-300">/</span>
-                            <span className="text-[#016884]">{currentPage}</span>
+                            <span className="text-[#016884]">
+                                {currentPage}
+                            </span>
                         </div>
 
                         <h2 className="truncate text-lg font-bold tracking-tight text-[#173b48] sm:text-xl">
@@ -102,9 +109,13 @@ export default function AdminHeader() {
                     <div className="relative">
                         <button
                             type="button"
-                            onClick={() => setIsProfileOpen((previous) => !previous)}
+                            onClick={() =>
+                                setIsProfileOpen((previous) => !previous)
+                            }
                             className={`flex items-center gap-2 rounded-xl p-1.5 pr-2 transition ${
-                                isProfileOpen ? "bg-slate-100" : "hover:bg-slate-50"
+                                isProfileOpen
+                                    ? "bg-slate-100"
+                                    : "hover:bg-slate-50"
                             }`}
                             aria-expanded={isProfileOpen}
                             aria-label="Open profile menu"
@@ -117,6 +128,7 @@ export default function AdminHeader() {
                                 <p className="max-w-[140px] truncate text-xs font-bold text-slate-700">
                                     {user?.name ?? "Administrator"}
                                 </p>
+
                                 <p className="mt-0.5 text-[10px] capitalize text-slate-400">
                                     {user?.role?.replace("_", " ") ?? "Admin"}
                                 </p>
@@ -140,40 +152,50 @@ export default function AdminHeader() {
                                 />
 
                                 <div className="absolute right-0 top-full z-50 mt-3 w-[270px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
+                                    {/* Profile Information */}
                                     <div className="bg-gradient-to-br from-[#102d38] to-[#016884] px-5 py-5 text-white">
                                         <div className="flex items-center gap-3">
                                             <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/15 text-sm font-bold">
                                                 {initials}
                                             </div>
+
                                             <div className="min-w-0">
                                                 <p className="truncate text-sm font-bold">
                                                     {user?.name ?? "Administrator"}
                                                 </p>
+
                                                 <p className="mt-1 truncate text-xs text-white/60">
                                                     {user?.email}
+                                                </p>
+
+                                                <p className="mt-1 text-[10px] capitalize text-white/50">
+                                                    {user?.role?.replace("_", " ")}
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
 
+                                    {/* Menu Items */}
                                     <div className="p-2">
                                         <button
                                             type="button"
-                                            onClick={() => setIsProfileOpen(false)}
+                                            onClick={handleMyProfile}
                                             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-[#016884]"
                                         >
                                             <UserRound size={17} />
                                             My Profile
                                         </button>
 
-                                        <button
+                                        {/* <button
                                             type="button"
-                                            onClick={() => setIsProfileOpen(false)}
+                                            onClick={() =>
+                                                setIsProfileOpen(false)
+                                            }
                                             className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-[#016884]"
                                         >
                                             <Settings size={17} />
                                             Settings
-                                        </button>
+                                        </button> */}
 
                                         <div className="my-2 border-t border-slate-100" />
 

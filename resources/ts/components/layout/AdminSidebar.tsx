@@ -22,6 +22,7 @@ import type { LucideIcon } from "lucide-react";
 
 import { useSidebar } from "../../context/SidebarContext";
 import WBLogo from "../../../../storage/app/public/assets/wblogo.png";
+import { useAuth } from "../../context/AuthContext";
 
 interface NavigationItem {
     name: string;
@@ -39,7 +40,12 @@ const navigation: NavigationGroup[] = [
     {
         title: "WORKSPACE",
         items: [
-            { name: "Dashboard", path: "/admin", icon: LayoutDashboard, end: true },
+            {
+                name: "Dashboard",
+                path: "/admin",
+                icon: LayoutDashboard,
+                end: true,
+            },
         ],
     },
     {
@@ -48,7 +54,11 @@ const navigation: NavigationGroup[] = [
             { name: "Advisors", path: "/admin/advisors", icon: UserRound },
             { name: "Books", path: "/admin/books", icon: BookOpen },
             { name: "Services", path: "/admin/services", icon: BriefcaseBusiness },
-            { name: "Article Categories", path: "/admin/article-categories", icon: FolderOpen },
+            {
+                name: "Article Categories",
+                path: "/admin/article-categories",
+                icon: FolderOpen,
+            },
             { name: "Articles", path: "/admin/articles", icon: Newspaper },
             { name: "Events", path: "/admin/events", icon: CalendarDays },
             { name: "Videos", path: "/admin/videos", icon: Video },
@@ -58,7 +68,11 @@ const navigation: NavigationGroup[] = [
         title: "COMMUNICATION",
         items: [
             { name: "Subscribers", path: "/admin/subscribers", icon: Mail },
-            { name: "Contact Inquiries", path: "/admin/contact-inquiries", icon: MessageSquare },
+            {
+                name: "Contact Inquiries",
+                path: "/admin/contact-inquiries",
+                icon: MessageSquare,
+            },
         ],
     },
     {
@@ -70,6 +84,10 @@ const navigation: NavigationGroup[] = [
 ];
 
 export default function AdminSidebar() {
+    const { user } = useAuth();
+
+    const isSuperAdmin = user?.role === "super_admin";
+
     const {
         isCollapsed,
         isMobileOpen,
@@ -78,6 +96,16 @@ export default function AdminSidebar() {
     } = useSidebar();
 
     const expanded = !isCollapsed || isMobileOpen;
+
+    const visibleNavigation = navigation
+        .map((group) => ({
+            ...group,
+            items: group.items.filter(
+                (item) =>
+                    item.path !== "/admin/users" || isSuperAdmin
+            ),
+        }))
+        .filter((group) => group.items.length > 0);
 
     return (
         <>
@@ -103,8 +131,12 @@ export default function AdminSidebar() {
                 {/* Brand */}
                 <div className="flex h-[84px] shrink-0 items-center justify-between border-b border-white/10 px-5">
                     <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl  shadow-lg shadow-black/20">
-                            <img src={WBLogo} alt="W+B Advisory" className="h-full w-full object-contain" />
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-lg shadow-black/20">
+                            <img
+                                src={WBLogo}
+                                alt="W+B Advisory"
+                                className="h-full w-full object-contain"
+                            />
                         </div>
 
                         {expanded && (
@@ -144,7 +176,7 @@ export default function AdminSidebar() {
 
                 {/* Navigation */}
                 <nav className="flex-1 space-y-8 overflow-y-auto px-3 py-7">
-                    {navigation.map((group) => (
+                    {visibleNavigation.map((group) => (
                         <div key={group.title}>
                             {expanded && (
                                 <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#75b8c0]/70">
@@ -208,6 +240,7 @@ export default function AdminSidebar() {
                                     W+B Workspace
                                 </span>
                             </div>
+
                             <p className="text-xs leading-relaxed text-white/55">
                                 Manage your website content and keep your digital presence up to date.
                             </p>
