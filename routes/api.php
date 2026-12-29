@@ -17,6 +17,10 @@ use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\UserController;
 
 use App\Http\Controllers\Api\ProfileController;
+
+
+// Public Controller
+use App\Http\Controllers\Api\PublicController;
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -32,17 +36,26 @@ use App\Http\Controllers\Api\ProfileController;
 Route::post('/login', [AuthController::class, 'login']);
 
 // PUBLIC ROUTES
-Route::prefix('public')->middleware('throttle:10,1')->group(function () {
+Route::prefix('public')->group(function () {
 
-    Route::post('/subscribe', [
-        SubscriberController::class,
-        'subscribe'
-    ]);
+    // Services
+    Route::get('/services', [PublicController::class, 'services']);
+    Route::get('/services/{slug}', [PublicController::class, 'service']);
 
-    Route::post('/contact-inquiries', [
-        ContactInquiryController::class,
-        'submit'
-    ]);
+    // Newsletter Subscription and Contact Inquiry
+    Route::middleware('throttle:10,1')->group(function () {
+
+        Route::post('/subscribe', [
+            SubscriberController::class,
+            'subscribe'
+        ]);
+
+        Route::post('/contact-inquiries', [
+            ContactInquiryController::class,
+            'submit'
+        ]);
+
+    });
 
 });
 

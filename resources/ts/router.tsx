@@ -24,6 +24,12 @@ import Users from "./pages/admin/Users";
 
 import MyProfile from "./pages/admin/MyProfile";
 
+
+// Public Router
+
+import PublicServices from "./pages/public/Services";
+import ServiceDetails from "./pages/public/ServiceDetails";
+
 const router = createBrowserRouter([
     // PUBLIC WEBSITE
     {
@@ -33,6 +39,14 @@ const router = createBrowserRouter([
             {
                 index: true,
                 element: <Home />,
+            },
+            {
+                path: "services",
+                element: <PublicServices />,
+            },
+            {
+                path: "services/:slug",
+                element: <ServiceDetails />,
             },
         ],
     },
@@ -67,6 +81,8 @@ const router = createBrowserRouter([
                         path: "services",
                         element: <Services />,
                     },
+
+                    
                     {
                         path: "article-categories",
                         element: <ArticleCategories />,

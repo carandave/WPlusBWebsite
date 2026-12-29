@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Source+Sans+Pro:wght@400;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -5,6 +6,7 @@
 
 @layer base {
     :root {
+        /* Existing Admin Theme */
         --color-primary: #246b78;
         --color-primary-hover: #1c5661;
         --color-primary-light: #eaf3f4;
@@ -23,6 +25,16 @@
         --color-warning: #b7791f;
         --color-danger: #c45151;
         --color-info: #3979a8;
+
+        /* Official W+B Public Website Theme */
+        --wb-azure: #016884;
+        --wb-dark: #1c2733;
+        --wb-red: #c0392b;
+        --wb-light: #f9f9f9;
+        --wb-gray: #efefef;
+
+        --wb-heading-font: 'DM Serif Display', Georgia, serif;
+        --wb-body-font: 'Source Sans Pro', Arial, sans-serif;
     }
 
     * {
@@ -55,8 +67,61 @@
         outline: 2px solid #6ca6ad;
         outline-offset: 2px;
     }
+
+
 }
 
+/* PUBLIC WEBSITE ONLY */
+@layer components {
+    .public-site {
+        font-family: var(--wb-body-font);
+        color: var(--wb-dark);
+        background-color: white;
+    }
+
+    .public-site h1,
+    .public-site h2,
+    .public-site h3,
+    .public-site h4,
+    .public-site .font-display {
+        font-family: var(--wb-heading-font);
+        font-weight: 400;
+        color: var(--wb-azure);
+    }
+
+    .wb-section-title {
+        @apply text-center;
+        font-family: var(--wb-heading-font);
+        font-size: 40pt;
+        font-weight: 400;
+        line-height: 1.15;
+        color: var(--wb-azure);
+    }
+
+    .wb-button {
+        @apply inline-flex items-center justify-center gap-2
+        px-7 py-3 font-semibold text-white
+        transition-all duration-200;
+        background-color: var(--wb-red);
+        border-radius: 100px;
+    }
+
+    .wb-button:hover {
+        background-color: #a93226;
+        transform: translateY(-2px);
+    }
+
+    .wb-container {
+        @apply mx-auto w-full max-w-7xl px-6;
+    }
+
+    .public-site .hero-title,
+.public-site .hero-title span {
+    color: #ffffff !important;
+}
+}
+
+/* EXISTING ADMIN COMPONENTS */
 @layer components {
     .form-label {
         @apply mb-1.5 block text-sm font-medium text-slate-700;
@@ -76,6 +141,7 @@
     }
 }
 
+/* EXISTING TIPTAP STYLES */
 .tiptap-editor p {
     margin: 0.5rem 0;
 }
@@ -128,4 +194,17 @@
     float: left;
     height: 0;
     pointer-events: none;
+}
+
+/* RESPONSIVE PUBLIC WEBSITE TYPOGRAPHY */
+@media (max-width: 1024px) {
+    .wb-section-title {
+        font-size: 32pt;
+    }
+}
+
+@media (max-width: 640px) {
+    .wb-section-title {
+        font-size: 27pt;
+    }
 }

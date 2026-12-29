@@ -156,14 +156,15 @@ export default function Services() {
             ),
         },
         {
-            key: "short_description",
+            key: "description",
             header: "Description",
             render: (service) => (
                 <p className="max-w-sm truncate text-sm text-slate-600">
-                    {service.short_description || "—"}
+                    {service.description || "—"}
                 </p>
             ),
         },
+
         {
             key: "is_active",
             header: "Status",
